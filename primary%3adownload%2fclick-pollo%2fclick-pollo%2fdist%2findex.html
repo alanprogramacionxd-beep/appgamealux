@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Click pollo</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NEXUS EVO - REAL RANK</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #ff4757; --secondary: #2ed573; --sky: #70a1ff; --accent: #ffa502; }
+        
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            background: linear-gradient(-45deg, #70a1ff, #2ed573, #ff4757, #ffa502);
+            background-size: 400% 400%; animation: gradientBG 15s ease infinite;
+            color: white; font-family: 'Fredoka One', cursive; overflow: hidden; touch-action: manipulation;
+        }
+
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        /* PANTALLA DE CARGA */
+        #loading-screen {
+            position: fixed; inset: 0; background: var(--sky);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 9999; transition: opacity 0.8s ease;
+        }
+        .loader { width: 70px; height: 70px; border: 8px solid white; border-top: 8px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+
+        /* MENÚ INICIAL */
+        #start-menu {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 5000; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* PANELES */
+        .overlay-panel {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.9);
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 8000; backdrop-filter: blur(15px);
+        }
+        .card { background: white; color: #333; padding: 25px; border-radius: 30px; width: 85%; max-width: 380px; text-align: center; max-height: 80vh; overflow-y: auto; }
+
+        .btn-main {
+            background: white; color: var(--primary); border: none; padding: 15px 50px;
+            margin: 10px; border-radius: 50px; font-size: 24px; font-family: 'Fredoka One';
+            box-shadow: 0 6px 0px #bbb; cursor: pointer; transition: 0.2s;
+        }
+        .btn-main:active { transform: translateY(4px); box-shadow: 0 2px 0px #bbb; }
+        .btn-buy { background: var(--secondary); border: none; padding: 10px 20px; border-radius: 15px; color: white; font-family: 'Fredoka One'; border-bottom: 4px solid #1a8a44; }
+
+        /* JUEGO */
+        #game-content { display: none; height: 100%; flex-direction: column; }
+        header { padding: 15px; display: flex; justify-content: space-around; background: rgba(255,255,255,0.2); backdrop-filter: blur(5px); align-items: center; }
+        .stat-card { background: rgba(0,0,0,0.5); padding: 10px 15px; border-radius: 50px; border: 3px solid white; font-size: 16px; }
+
+        #game-area { height: 35vh; display: flex; align-items: center; justify-content: center; position: relative; }
+        #chicken { font-size: 140px; cursor: pointer; z-index: 10; transition: transform 0.05s; }
+
+        .particle { position: absolute; pointer-events: none; z-index: 1000; color: white; font-size: 32px; text-shadow: 2px 2px 0px var(--primary); animation: flyUp 0.6s ease-out forwards; }
+        @keyframes flyUp { 0% { transform: translateY(0) scale(0.6); opacity: 1; } 100% { transform: translateY(-160px) scale(1.4); opacity: 0; } }
+
+        #ui-panel { height: 65vh; background: white; border-top: 8px solid var(--primary); padding: 20px; border-radius: 50px 50px 0 0; color: #333; overflow-y: auto; }
+        .upgrade-card { background: #f8f9fa; border-radius: 20px; padding: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 4px solid #ddd; }
+
+        /* RANKING REAL */
+        .rank-item { display: flex; justify-content: space-between; padding: 15px; background: #fff9e6; border-radius: 15px; border: 2px solid var(--accent); font-size: 18px; margin-top: 10px;}
+
+        #toast { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); padding: 12px 35px; border-radius: 50px; color: white; display: none; z-index: 9000; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop preload="auto">
+        <source src="https://www.bensound.com/bensound-music/bensound-house.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="loading-screen">
+        <div class="loader"></div>
+        <h2 style="margin-top:20px">SINCRONIZANDO DATOS...</h2>
+    </div>
+
+    <div id="start-menu">
+        <h1 style="font-size: 55px; text-shadow: 5px 5px 0 var(--primary); margin-bottom: 20px;">NEXUS EVO</h1>
+        <button class="btn-main" onclick="initGame()">¡INICIAR!</button>
+        <button class="btn-main" style="color: var(--sky); font-size: 18px;" onclick="togglePanel('settings-panel', true)">AJUSTES</button>
+        <button class="btn-main" style="color: var(--accent); font-size: 18px;" onclick="togglePanel('rank-panel', true)">🏆 RANKING</button>
+    </div>
+
+    <div id="settings-panel" class="overlay-panel">
+        <div class="card">
+            <h2 style="color: var(--primary)">AJUSTES</h2>
+            <p>Música 🎵</p>
+            <input type="range" id="m-vol" min="0" max="1" step="0.1" value="0.4" oninput="updateVol()">
+            <p>Efectos 🔊</p>
+            <input type="range" id="s-vol" min="0" max="1" step="0.1" value="0.6">
+            <br><br>
+            <button class="btn-buy" style="width:100%" onclick="togglePanel('settings-panel', false)">GUARDAR</button>
+        </div>
+    </div>
+
+    <div id="rank-panel" class="overlay-panel">
+        <div class="card">
+            <h2 style="color: var(--accent)">LÍDERES GLOBALES</h2>
+            <div id="rank-list">
+                </div>
+            <br>
+            <p style="font-size: 12px; color: #666;">¡Sigue clickeando para subir en la tabla!</p>
+            <button class="btn-buy" style="width:100%; background: var(--sky);" onclick="togglePanel('rank-panel', false)">VOLVER</button>
+        </div>
+    </div>
+
+    <div id="game-content">
+        <header>
+            <div class="stat-card">🍗 <span id="clicks">0</span></div>
+            <div class="stat-card" style="color: var(--accent); border-color: var(--accent);">💎 <span id="gems">0</span></div>
+            <div style="display:flex; gap:10px;">
+                <button onclick="togglePanel('rank-panel', true)" style="background:none; border:none; font-size: 25px; cursor:pointer;">🏆</button>
+                <button onclick="togglePanel('settings-panel', true)" style="background:none; border:none; font-size: 25px; cursor:pointer;">⚙️</button>
+            </div>
+        </header>
+
+        <div id="game-area">
+            <div id="chicken" onpointerdown="doClick(event)">🐣</div>
+        </div>
+
+        <div id="ui-panel">
+            <h2 style="text-align: center; color: var(--primary); margin-top:0;">MEJORAS</h2>
+            <div id="shop-list"></div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // Datos del jugador REAL
+        let playerName = "Al_an432";
+        let clicks = 0; 
+        let gems = 0; 
+        let power = 1;
+        
+        const music = document.getElementById('bg-music');
+        let audioCtx = null;
+        let upgs = [
+            { name: "Semilla Gamma", cost: 50, add: 2 },
+            { name: "Mega Maíz", cost: 500, add: 15 },
+            { name: "Cuerpo Robot", cost: 5000, add: 110 }
+        ];
+
+        window.onload = () => {
+            setTimeout(() => { 
+                document.getElementById('loading-screen').style.opacity = '0'; 
+                setTimeout(() => document.getElementById('loading-screen').style.display = 'none', 800); 
+            }, 1500);
+            updateRankTable();
+            renderShop();
+        };
+
+        function initGame() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            music.play().catch(() => {});
+            document.getElementById('start-menu').style.transform = "translateY(-110%)";
+            setTimeout(() => {
+                document.getElementById('start-menu').style.display = "none";
+                document.getElementById('game-content').style.display = "flex";
+            }, 600);
+        }
+
+        function togglePanel(id, show) { 
+            document.getElementById(id).style.display = show ? 'flex' : 'none'; 
+            if(id === 'rank-panel' && show) updateRankTable();
+        }
+
+        function updateVol() { music.volume = document.getElementById('m-vol').value; }
+
+        function playSFX(freq, type, dur = 0.1) {
+            if (!audioCtx) return;
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            g.gain.setValueAtTime(document.getElementById('s-vol').value * 0.2, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + dur);
+        }
+
+        function doClick(e) {
+            clicks += power;
+            playSFX(300 + Math.random() * 300, 'sine');
+            
+            const c = document.getElementById('chicken');
+            c.style.transform = "scale(0.8)";
+            setTimeout(() => c.style.transform = "scale(1)", 40);
+
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.innerText = "+" + power;
+            p.style.left = (e.clientX || (e.touches ? e.touches[0].clientX : window.innerWidth/2)) + "px";
+            p.style.top = (e.clientY || (e.touches ? e.touches[0].clientY : window.innerHeight/2)) + "px";
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 600);
+
+            // GEMA CADA 10,000 SIN REINICIAR DINERO
+            if (clicks >= (gems + 10) * 1000) {
+                // Pequeño check para que solo de las gemas una vez por cada bloque de 10k
+                if (Math.floor(clicks / 10000) > Math.floor((clicks - power) / 10000)) {
+                    gems += 10;
+                    playSFX(880, 'square', 0.4); 
+                    showMsg("¡+10 Gemas!", "#2ed573"); 
+                }
+            }
+            updateUI();
+        }
+
+        function buy(i) {
+            let u = upgs[i];
+            if (clicks >= u.cost) {
+                clicks -= u.cost;
+                power += u.add;
+                u.cost = Math.floor(u.cost * 1.6);
+                playSFX(600, 'sine', 0.1); setTimeout(() => playSFX(900, 'sine', 0.2), 100);
+                showMsg("¡MEJORADO!", "#2ed573");
+                checkEvo(); renderShop(); updateUI();
+            } else {
+                playSFX(120, 'square', 0.3);
+                showMsg("NO TIENES CARNE 🍗", "#ff4757");
+            }
+        }
+
+        function showMsg(txt, color) {
+            const t = document.getElementById('toast');
+            t.innerText = txt; t.style.background = color; t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 1500);
+        }
+
+        function renderShop() {
+            document.getElementById('shop-list').innerHTML = upgs.map((u, i) => `
+                <div class="upgrade-card">
+                    <div><b>${u.name}</b><br><small>Costo: ${u.cost.toLocaleString()} 🍗</small></div>
+                    <button class="btn-buy" onclick="buy(${i})">+${u.add}</button>
+                </div>
+            `).join('');
+        }
+
+        // TABLA REAL DE UN SOLO JUGADOR
+        function updateRankTable() {
+            const list = document.getElementById('rank-list');
+            list.innerHTML = `
+                <div class="rank-item">
+                    <span>🥇 #1 ${playerName}</span>
+                    <span>${Math.floor(clicks).toLocaleString()} 🍗</span>
+                </div>
+            `;
+        }
+
+        function checkEvo() {
+            const c = document.getElementById('chicken');
+            if(power >= 200) c.innerText = "🦖";
+            else if(power >= 100) c.innerText = "🤖";
+            else if(power >= 20) c.innerText = "🐓";
+            else if(power >= 5) c.innerText = "🐥";
+        }
+
+        function updateUI() {
+            document.getElementById('clicks').innerText = Math.floor(clicks).toLocaleString();
+            document.getElementById('gems').innerText = gems.toLocaleString();
+        }
+    </script>
+</body>
+ <div id="ad-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.95); z-index:100000; flex-direction:column; align-items:center; justify-content:center; font-family: 'Fredoka One', cursive;">
+    
+    <div style="width:90%; max-width:400px; background:#222; border-radius:30px; padding:20px; text-align:center; border: 4px solid #333;">
+        <p style="color:#777; font-size:12px; margin-bottom:10px;">ANUNCIO RECOMPENSADO</p>
+        
+        <div id="ad-video-content" style="width:100%; height:200px; background:#000; border-radius:20px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJueXF6bmZ6NXN4eXN4eXN4eXN4eXN4eXN4eXN4eXN4eXN4JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3o7TKMGpxxT1ZpXF3q/giphy.gif" style="width:100%; height:100%; object-fit:cover;">
+        </div>
+
+        <h2 id="ad-timer-text" style="color:white; margin:15px 0;">Preparando recompensa...</h2>
+        <p id="ad-reward-text" style="color:#ffa502; font-size:18px;"></p>
+    </div>
+  </div>
+  
+  
+</html>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>

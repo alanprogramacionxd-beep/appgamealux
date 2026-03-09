@@ -1,0 +1,32 @@
+<div id="music-widget" style="position:fixed; bottom:20px; left:20px; z-index:10000; background:rgba(0,0,0,0.6); padding:10px; border-radius:20px; display:flex; align-items:center; gap:10px; backdrop-filter:blur(5px); border:1px solid white;">
+    <button id="m-btn" style="background:white; border:none; border-radius:50%; width:30px; height:30px; cursor:pointer;">▶</button>
+    <input type="range" id="m-vol" min="0" max="1" step="0.1" value="0.5" style="width:60px; accent-color:#2ed573;">
+    <span style="font-size:12px; color:white; font-family:sans-serif;">NEXUS BEATS</span>
+</div>
+
+<audio id="audio-track" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+    const track = document.getElementById('audio-track');
+    const mBtn = document.getElementById('m-btn');
+    const mVol = document.getElementById('m-vol');
+
+    mBtn.onclick = () => {
+        if(track.paused) {
+            track.play();
+            mBtn.innerText = "⏸";
+        } else {
+            track.pause();
+            mBtn.innerText = "▶";
+        }
+    };
+
+    mVol.oninput = () => { track.volume = mVol.value; };
+    
+    // Forzar inicio al primer toque en la pantalla por si el botón falla
+    document.addEventListener('click', () => { 
+        if(track.paused) { track.play(); mBtn.innerText = "⏸"; }
+    }, {once: true});
+</script>
